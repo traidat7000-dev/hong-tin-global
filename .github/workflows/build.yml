@@ -10,29 +10,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            container: quay.io/pypa/manylinux_2_28_x86_64
-          - os: windows-latest
-          - os: macos-latest
+        os: [ubuntu-latest, windows-latest, macos-latest]
 
     runs-on: ${{ matrix.os }}
-    container: ${{ matrix.container }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python (Windows & macOS)
-        if: runner.os != 'Linux'
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install system packages on Linux
+      - name: Install Tkinter and zip on Linux
         if: runner.os == 'Linux'
         run: |
-          dnf install -y tk tkinter zip || yum install -y tk tkinter zip || true
+          sudo apt-get update
+          sudo apt-get install -y python3-tk zip
 
       - name: Install PyInstaller
         run: |
